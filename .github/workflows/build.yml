@@ -1,0 +1,64 @@
+name: WitchOne Client - unzip and build
+
+on:
+  push:
+    paths:
+      - '**.zip'
+      - '.github/workflows/build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Find and extract uploaded source ZIP
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP_FILE="$(find . -maxdepth 3 -type f \( -iname '*witchone*.zip' -o -iname '*.zip' \) -print -quit)"
+          if [ -z "${ZIP_FILE}" ]; then
+            echo "No source ZIP found. Upload WitchOneClient-source.zip to the repository first."
+            exit 1
+          fi
+          mkdir -p extracted
+          unzip -q "$ZIP_FILE" -d extracted
+          BUILD_FILE="$(find extracted -type f -name build.gradle -print -quit)"
+          if [ -z "$BUILD_FILE" ]; then
+            echo "The ZIP does not contain build.gradle."
+            exit 1
+          fi
+          PROJECT_DIR="$(dirname "$BUILD_FILE")"
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "Project directory: $PROJECT_DIR"
+
+      - name: Set up Java 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+
+      - name: Download legacy Gradle 2.14.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -L --fail --retry 3 https://services.gradle.org/distributions/gradle-2.14.1-bin.zip -o /tmp/gradle.zip
+          unzip -q /tmp/gradle.zip -d /tmp
+          echo "/tmp/gradle-2.14.1/bin" >> "$GITHUB_PATH"
+
+      - name: Build WitchOne Client
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: gradle --no-daemon clean build
+
+      - name: Upload build output
+        uses: actions/upload-artifact@v4
+        with:
+          name: WitchOneClient-1.8.9
+          path: ${{ env.PROJECT_DIR }}/build/libs/*.jar
+          if-no-files-found: error
+          
