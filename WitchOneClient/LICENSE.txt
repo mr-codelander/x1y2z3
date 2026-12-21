@@ -1,0 +1,3 @@
+WitchOne Client source code and user-provided artwork are supplied for this project.
+No third-party Minecraft or OptiFine binaries are included.
+Minecraft and Forge remain the property of their respective owners.

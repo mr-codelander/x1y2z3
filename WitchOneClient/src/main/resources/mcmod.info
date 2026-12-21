@@ -1,0 +1,17 @@
+[
+  {
+    "modid": "witchone",
+    "name": "WitchOne Client",
+    "description": "A custom Minecraft 1.8.9 client-side experience.",
+    "version": "${version}",
+    "mcversion": "${mcversion}",
+    "url": "",
+    "updateUrl": "",
+    "authorList": ["WitchOne"],
+    "credits": "Custom WitchOne project",
+    "logoFile": "assets/witchone/textures/gui/icon32.png",
+    "screenshots": [],
+    "parent": "",
+    "useDependencyInformation": false
+  }
+]
