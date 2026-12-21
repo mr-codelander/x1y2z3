@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   build:
-    name: Build WitchOne Client 1.8.9
+    name: WitchOne Client 1.8.9
     runs-on: ubuntu-latest
 
     steps:
@@ -28,46 +28,50 @@ jobs:
           distribution: temurin
           java-version: '8'
 
-      - name: Setup Gradle 2.14.1
-        uses: gradle/actions/setup-gradle@v6
-        with:
-          gradle-version: '2.14.1'
-
-      - name: Verify Source Files
+      - name: Install Gradle 2.14.1
         shell: bash
         run: |
           set -e
-          echo "Checking WitchOneClient source..."
 
+          wget -q https://services.gradle.org/distributions/gradle-2.14.1-bin.zip
+
+          sudo unzip -q gradle-2.14.1-bin.zip -d /opt
+
+          echo "/opt/gradle-2.14.1/bin" >> "$GITHUB_PATH"
+
+          rm gradle-2.14.1-bin.zip
+
+      - name: Verify Environment
+        run: |
+          java -version
+          gradle --version
+
+      - name: Verify Project
+        run: |
           test -f WitchOneClient/build.gradle
           test -f WitchOneClient/settings.gradle
           test -d WitchOneClient/src/main/java
-          test -d WitchOneClient/src/main/resources
-
-          echo "Source files found!"
+          echo "WitchOneClient source verified!"
 
       - name: Build Client
         working-directory: WitchOneClient
-        shell: bash
         run: |
           gradle --no-daemon clean build
 
-      - name: Verify JAR
-        shell: bash
+      - name: Verify Output
         run: |
           set -e
-          echo "Checking build output..."
-
           find WitchOneClient/build/libs \
             -maxdepth 1 \
-            -type f \
             -name '*.jar' \
-            -print
+            -type f
 
           test -n "$(find WitchOneClient/build/libs \
-            -maxdepth 1 -type f -name '*.jar' -print -quit)"
+            -maxdepth 1 \
+            -name '*.jar' \
+            -type f -print -quit)"
 
-      - name: Upload WitchOne Client
+      - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
           name: WitchOneClient-1.8.9
