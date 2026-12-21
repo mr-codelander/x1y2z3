@@ -316,8 +316,11 @@ public final class ClientEvents {
         for (Entity entity : mc.theWorld.loadedEntityList) {
             if (!(entity instanceof EntityPlayer) || entity == mc.thePlayer || entity.isInvisible()) continue;
             AxisAlignedBB box = entity.getEntityBoundingBox().expand(0.06D, 0.06D, 0.06D)
-                .offset(-renderManager.renderPosX, -renderManager.renderPosY, -renderManager.renderPosZ);
-            drawBoundingBox(box);
+                .offset(
+    -mc.getRenderManager().viewerPosX,
+    -mc.getRenderManager().viewerPosY,
+    -mc.getRenderManager().viewerPosZ
+);
         }
 
         GL11.glDepthMask(true);
